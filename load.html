@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en" manifest="cache.appcache">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>JoppeLe | PS4 Loader</title>
+    <style>
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* พื้นหลัง CSS ล้วน ไม่มีรูป ไม่มีไฟล์เพิ่ม */
+html, body { min-height: 100%; color: #e9dcff;
+  font: 14px/1.7 "Courier New", Courier, monospace;
+  background-color: #0b0614;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(139,72,255,.22) 0%, rgba(11,6,20,0) 62%),
+    repeating-linear-gradient(0deg, rgba(160,110,255,.045) 0px, rgba(160,110,255,.045) 1px, transparent 1px, transparent 26px),
+    repeating-linear-gradient(90deg, rgba(160,110,255,.045) 0px, rgba(160,110,255,.045) 1px, transparent 1px, transparent 26px),
+    linear-gradient(160deg,#140924 0%,#0b0614 55%,#120620 100%);
+}
+
+body::before { content:""; position:fixed; top:0; left:0; right:0; bottom:0;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0px, rgba(0,0,0,.16) 1px, transparent 1px, transparent 3px);
+  pointer-events: none; z-index: 9; }
+
+#brand { position:relative; z-index:10;
+  padding: 16px 24px; border-bottom: 1px solid #3d2460;
+  font-size: 12px; letter-spacing: .3em; text-transform: uppercase;
+  color: #c79bff; display:flex; align-items:center;
+  background: rgba(18,8,32,.78);
+  text-shadow: 0 0 10px rgba(180,120,255,.45); }
+.mark { width:26px; height:26px; border-radius:6px; margin-right:12px;
+  background:#9d5cff; color:#0b0614; font-weight:bold;
+  display:inline-block; text-align:center; line-height:26px; letter-spacing:0;
+  box-shadow:0 0 12px rgba(157,92,255,.6); }
+.credit { position:relative; z-index:10;
+  padding:8px 24px; text-align:center; font-size:11px; letter-spacing:.12em;
+  color:#8a6bb5; border-bottom:1px solid #3d2460;
+  background: rgba(11,6,20,.72); }
+.credit a { color:#c79bff; text-decoration:none; }
+.credit a:hover { text-decoration:underline; }
+
+#spin { position: fixed; top: calc(50% + 20px); left: 50%;
+  width: 46px; height: 46px; margin: -23px 0 0 -23px;
+  border: 4px solid #33204f; border-top-color: #c79bff; border-radius: 50%;
+  box-shadow: 0 0 18px rgba(157,92,255,.35);
+  animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+#msg { position: fixed; top: 50%; left: 0; right: 0;
+  transform: translateY(-50%); text-align: center; font-size: 14px;
+  letter-spacing: .1em; text-transform: uppercase; color: #ff7b9c; display: none; }
+
+#success {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: none;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 24px;
+  z-index: 10;
+}
+#success-check {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #17d98a;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  box-shadow: 0 0 26px rgba(23,217,138,.5);
+  margin-bottom: 18px;
+  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+#success-check svg {
+  width: 38px;
+  height: 38px;
+  stroke: #0b0614;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+#success-check svg polyline {
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: drawCheck 0.35s ease 0.3s forwards;
+}
+#success-label {
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: #17d98a;
+  animation: fadeUp 0.4s ease 0.2s both;
+}
+#success-sub {
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #8a6bb5;
+  margin-top: 18px;
+  animation: fadeUp 0.4s ease 0.35s both;
+}
+@keyframes popIn {
+  0%   { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes drawCheck {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fadeUp {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+#wrap { padding: 0; position:relative; z-index:10; }
+#state, #out { display: none; }
+
+body.done  #spin,
+body.fail  #spin  { display: none; }
+
+body.done  #success { display: flex; }
+body.fail  #msg     { display: block; }
+
+body.log   #spin,
+body.log   #msg,
+body.log   #success { display: none; }
+body.log   #wrap    { padding: 24px; }
+body.log   #state   { display: block; font-size: 16px; font-weight: bold; margin-bottom: 12px; letter-spacing: .1em; color:#c79bff; }
+body.log   #out     { display: block; white-space: pre-wrap; font: 12px/1.5 "Courier New", Courier, monospace; background: rgba(11,6,20,.86); border: 1px solid #3d2460; padding: 14px; height: calc(100vh - 110px); overflow: auto; color:#d9c4ff; }
+
+.ok   { color: #8dffc7; }
+.bad  { color: #ff7b9c; }
+.warn { color: #ffd479; }
+code  { color: #e9dcff; background: #2a1642; padding: 2px 4px; }
+
+</style>
+  </head>
+  <body>
+    <div id="brand"><span class="mark">JL</span> JoppeLe Loader | 11.00 - 14.04</div>
+    <div class="credit">by <a href="https://github.com/JoppeLe" target="_blank" rel="noopener">JoppeLe</a> · <a href="https://github.com/JoppeLe" target="_blank" rel="noopener">GitHub</a></div>
+
+    <div id="spin"></div>
+    <div id="msg">Restart your console</div>
+
+    <div id="success">
+      <div id="success-check">
+        <svg viewBox="0 0 24 24">
+          <polyline points="4,13 9,18 20,7" />
+        </svg>
+      </div>
+      <div id="success-label">Jailbreak Successful</div>
+    </div>
+
+    <div id="wrap"><div id="state"></div><div id="out"></div></div>
+
+    <script>
+      var rawQuery = location.search || location.hash.slice(1);
+      var urlParams = new URLSearchParams(rawQuery);
+      var payload = urlParams.get("payload");
+      if (payload === "hen" || payload === "goldhen") window.selectedPayload = payload;
+
+      /* On 14.04, core.js reads `slots` at module-import time and chain_afunix.js
+         expects h1=1, repl=1, verbose=1, slots=5000000, primattempts=3 (from
+         saudid0s/1404hen). Inject them before ./js/jb.js loads, staying in the
+         hash when location.search is empty so cache.appcache keeps matching.
+         Also supports an opt-in ?webhook=https://discord.com/api/webhooks/...
+         (and optional &webhook_ck=1) parameter for capturing the full 14.04 log. */
+      var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+      if (fwMatch) {
+        var fwMinor = parseInt(fwMatch[2], 16).toString(16);
+        if (fwMinor.length < 2) fwMinor = "0" + fwMinor;
+        if (fwMatch[1] + "." + fwMinor === "14.04") {
+          var whParam = urlParams.get("webhook");
+          var whCk = urlParams.get("webhook_ck") === "1";
+          if (!whParam && location.search && location.hash) {
+            try {
+              var hp = new URLSearchParams(location.hash.slice(1));
+              whParam = hp.get("webhook");
+              if (!whCk) whCk = hp.get("webhook_ck") === "1";
+            } catch (e) {}
+          }
+          var whRe = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+(?:\?thread_id=\d+)?$/;
+          if (whParam && whRe.test(whParam)) {
+            (function (whUrl) {
+              window.__gr1404WebhookCk = whCk;
+              window.__grSendWebhook = function (content, fileText, fileName, sync) {
+                var text = String(content || "PS4 14.04 log").slice(0, 1950);
+                var fd = null;
+                try {
+                  fd = new FormData();
+                  fd.append("payload_json", JSON.stringify({ content: text }));
+                  if (fileText != null && fileText !== "") {
+                    fd.append(
+                      "files[0]",
+                      new Blob([String(fileText)], { type: "text/plain" }),
+                      fileName || "ps4-1404-log.txt"
+                    );
+                  }
+                } catch (e) { fd = null; }
+                if (!fd) return sync ? undefined : Promise.resolve(false);
+                if (sync) {
+                  try {
+                    var sx = new XMLHttpRequest();
+                    sx.open("POST", whUrl, false);
+                    sx.send(fd);
+                  } catch (e) {}
+                  return;
+                }
+                return new Promise(function (resolve) {
+                  var done = false;
+                  var finish = function (ok) {
+                    if (done) return;
+                    done = true;
+                    resolve(ok);
+                  };
+                  var timer = setTimeout(function () { finish(false); }, 5000);
+                  if (typeof fetch === "function") {
+                    try {
+                      fetch(whUrl, { method: "POST", mode: "no-cors", body: fd })
+                        .then(function () { clearTimeout(timer); finish(true); })
+                        .catch(function () { clearTimeout(timer); finish(false); });
+                      return;
+                    } catch (e) {}
+                  }
+                  try {
+                    var ax = new XMLHttpRequest();
+                    ax.open("POST", whUrl, true);
+                    ax.timeout = 5000;
+                    ax.onloadend = function () { clearTimeout(timer); finish(true); };
+                    ax.onerror = function () { clearTimeout(timer); finish(false); };
+                    ax.ontimeout = function () { clearTimeout(timer); finish(false); };
+                    ax.send(fd);
+                  } catch (e) {
+                    clearTimeout(timer);
+                    finish(false);
+                  }
+                });
+              };
+            })(whParam);
+          }
+
+          var origParams = new URLSearchParams(rawQuery);
+          origParams.delete("webhook");
+          origParams.delete("webhook_ck");
+          var origQs = origParams.toString();
+          var origUrl = location.pathname + (origQs ? ((location.search ? "?" : "#") + origQs) : "");
+
+          var q1404 = new URLSearchParams(rawQuery);
+          q1404.delete("webhook");
+          q1404.delete("webhook_ck");
+          if (!q1404.has("h1")) q1404.set("h1", "1");
+          if (!q1404.has("repl")) q1404.set("repl", "1");
+          if (!q1404.has("verbose")) q1404.set("verbose", "1");
+          if (!q1404.has("slots")) q1404.set("slots", "5000000");
+          if (!q1404.has("primattempts")) q1404.set("primattempts", "3");
+          var qs1404 = q1404.toString();
+          window.__gr1404Query = qs1404;
+          try {
+            history.replaceState(
+              null,
+              "",
+              location.pathname + (location.search ? "?" : "#") + qs1404
+            );
+          } catch (e) {
+            window.__gr1404ReplaceErr = String((e && e.message) || e);
+          }
+          if (location.search.indexOf("slots=") < 0 && location.hash.indexOf("slots=") < 0) {
+            try { location.hash = qs1404; } catch (e) {}
+          }
+          window.__cleanBar = function () {
+            try { history.replaceState(null, "", origUrl); } catch (e) {}
+          };
+        }
+      }
+
+      function loaderError() {
+        document.body.className = "fail";
+        var m = "Loader files unavailable. Reconnect Wi-Fi and reload index.html to refresh the cache.";
+        document.getElementById("msg").textContent = m;
+        if (typeof window.__grSendWebhook === "function") {
+          try {
+            window.__grSendWebhook(
+              "PS4 14.04 | FAIL | loaderError (./js/jb.js failed to load)",
+              "UA: " + navigator.userAgent + "\nError: " + m,
+              "ps4-1404-loader-error.txt",
+              false
+            );
+          } catch (e) {}
+        }
+      }
+    </script>
+    <script type="module" src="./js/jb.js" onerror="loaderError()"></script>
+  </body>
+</html>

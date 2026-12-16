@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" manifest="cache.appcache">
+<head>
+<meta charset="utf-8">
+<title>JoppeLe | PS4 Loader</title>
+<style>
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* พื้นหลังทั้งหมดทำด้วย CSS gradient ล้วน ๆ ไม่มีรูป ไม่โหลดไฟล์เพิ่ม -> เบามาก */
+html,body{height:100%;color:#e9dcff;
+  font:14px/1.7 "Courier New",Courier,monospace;
+  background-color:#0b0614;
+  background-image:
+    radial-gradient(ellipse at 50% 0%,rgba(139,72,255,.22) 0%,rgba(11,6,20,0) 62%),
+    repeating-linear-gradient(0deg,rgba(160,110,255,.045) 0px,rgba(160,110,255,.045) 1px,transparent 1px,transparent 26px),
+    repeating-linear-gradient(90deg,rgba(160,110,255,.045) 0px,rgba(160,110,255,.045) 1px,transparent 1px,transparent 26px),
+    linear-gradient(160deg,#140924 0%,#0b0614 55%,#120620 100%);
+  display:flex;align-items:center;justify-content:center}
+
+/* แถบสแกนแบบ terminals เบา ๆ ทับพื้นหลัง (ไม่รับคลิก) */
+body::before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0px,rgba(0,0,0,.16) 1px,transparent 1px,transparent 3px);
+  pointer-events:none;z-index:9}
+
+#w{width:100%;max-width:520px;padding:0 24px;position:relative;z-index:10}
+
+.brand{font-size:12px;letter-spacing:.3em;text-transform:uppercase;
+  color:#c79bff;margin-bottom:14px;display:flex;align-items:center;
+  text-shadow:0 0 10px rgba(180,120,255,.45)}
+.mark{width:26px;height:26px;border-radius:6px;margin-right:12px;
+  background:#9d5cff;color:#0b0614;font-weight:bold;
+  display:inline-block;text-align:center;line-height:26px;
+  letter-spacing:0;font-size:12px;box-shadow:0 0 12px rgba(157,92,255,.6)}
+.credit{font-size:11px;letter-spacing:.12em;color:#8a6bb5;margin-bottom:22px;text-align:center;}
+.credit a{color:#c79bff;text-decoration:none;}
+.credit a:hover{text-decoration:underline;}
+
+/* กล่องหลักให้ดูเหมือนหน้าต่าง terminal */
+#w{padding-top:26px;padding-bottom:26px;
+  border:1px solid #4a2a75;border-radius:8px;
+  background:rgba(18,8,32,.82);
+  box-shadow:0 0 0 1px rgba(157,92,255,.12),0 14px 50px rgba(0,0,0,.55),inset 0 0 40px rgba(120,60,200,.06)}
+
+hr{border:none;border-top:1px solid #3d2460;margin:14px 0}
+.row{display:flex;justify-content:space-between;min-height:24px;
+  align-items:baseline;gap:8px}
+.lbl{color:#8a6bb5;white-space:nowrap;min-width:80px}
+.val{text-align:right;word-break:break-all}
+
+.ok{color:#8dffc7}
+.warn{color:#ffd479}
+.err{color:#ff7b9c}
+.dim{color:#6e5590}
+
+#picker{margin-top:26px;display:none}
+.ptitle{font-size:11px;letter-spacing:.25em;text-transform:uppercase;
+  color:#a880e0;margin-bottom:14px;text-align:center;}
+.btns{display:flex;gap:12px}
+.btn{flex:1;padding:14px 0;background:#9d5cff;color:#0b0614;border:1px solid #b98bff;
+  font:bold 13px/1 "Courier New",Courier,monospace;
+  cursor:pointer;text-transform:uppercase;letter-spacing:.1em;
+  text-align:center;border-radius:4px;
+  box-shadow:0 0 18px rgba(157,92,255,.28)}
+.btn:hover:not(:disabled){background:#c79bff;border-color:#d9b8ff;box-shadow:0 0 24px rgba(199,155,255,.5)}
+.btn.ghost{background:#1b0f2e;color:#e9dcff;border:1px solid #6b479f;box-shadow:none}
+.btn.ghost:hover:not(:disabled){border-color:#c79bff;color:#d9b8ff;box-shadow:0 0 16px rgba(199,155,255,.3)}
+
+.btn:focus:not(:disabled), .btn.ghost:focus:not(:disabled) { outline: 2px solid #d9b8ff; outline-offset: 2px; }
+
+.btn:disabled {
+  background: #1b0f2e;
+  color: #6e5590;
+  border-color: #33204f;
+  box-shadow:none;
+  cursor: not-allowed;
+}
+
+#note{margin-top:18px;font-size:11px;color:#8a6bb5;min-height:18px;text-align:center;}
+
+</style>
+</head>
+<body>
+<div id="w">
+  <div class="brand">
+    <span class="mark">JL</span> JoppeLe Loader | 11.00 - 14.04
+  </div>
+  <div class="credit">by <a href="https://github.com/JoppeLe" target="_blank" rel="noopener">JoppeLe</a> · <a href="https://github.com/JoppeLe" target="_blank" rel="noopener">GitHub</a></div>
+  <div class="row"><span class="lbl">Firmware</span><span class="val" id="v-fw">detecting...</span></div>
+  <div class="row"><span class="lbl">Support</span><span class="val" id="v-sup">&mdash;</span></div>
+  <div class="row"><span class="lbl">Status</span><span class="val" id="v-st">detecting firmware...</span></div>
+  <div class="row"><span class="lbl">Cache</span><span class="val" id="v-cache">&mdash;</span></div>
+  <hr>
+
+  <div id="picker">
+    <div class="ptitle" id="picker-title">Ready</div>
+    <div class="btns" id="btn-container"></div>
+  </div>
+  <div id="note"></div>
+</div>
+
+<script>
+(function () {
+    function $(id) { return document.getElementById(id); }
+    function set(id, txt, cls) {
+        var e = $(id);
+        if (e) {
+            e.textContent = txt;
+            e.className = "val" + (cls ? " " + cls : "");
+        }
+    }
+    function setState(t, c) {
+        var cls = c === "warn" ? "warn" : c === "bad" ? "err" : c === "ok" ? "ok" : "";
+        set("v-st", t, cls);
+    }
+    function setCache(t, ok) {
+        set("v-cache", t, ok ? "ok" : "dim");
+    }
+
+    var params = new URLSearchParams(location.search);
+    /* Every row js/ps4_offsets.js carries, and which kernel stage drives it:
+         10.01-12.02  lapse      (js/chain_lapse.js, 11.52 aliases 11.50)
+         12.50-12.52  poops      (js/chain_poops.js)
+         13.00-13.52  this page  (js/jb.js)
+         14.00-14.02  afterglow  (js/afterglow.js, 14.02 uses goldhen_1402.bin / hen_1404.bin)
+         14.04        afunix     (js/chain_afunix.js + js/stages/, goldhen_1404.bin / hen_1404.bin)
+       13.00 is not poops here: its row has the full kernel table and is
+       proven through the aio chain this page already runs.
+       12.20-12.49 are absent on purpose -- lapse ends at 12.02 and poops
+       starts at 12.50, so nothing drives them. */
+    var SUPPORTED = {
+        1001: 1, 1100: 1, 1150: 1, 1152: 1, 1200: 1, 1202: 1,
+        1250: 1, 1252: 1,
+        1300: 1, 1302: 1, 1304: 1, 1350: 1, 1352: 1, 1400: 1, 1402: 1, 1404: 1,
+    };
+
+    var key = null, fwnum = null;
+    var m = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+    if (m) {
+        var ms = parseInt(m[2], 16).toString(16);
+        if (ms.length < 2) ms = "0" + ms;
+        key = m[1] + "." + ms;
+        fwnum = parseInt(m[1], 10) * 100 + parseInt(ms, 10);
+    }
+
+    var forced = params.get("force") === "1";
+    var supported = forced || (fwnum !== null && SUPPORTED[fwnum] === 1);
+
+    set("v-fw", key || "Not a PS4", key ? "ok" : "err");
+    set("v-sup", supported ? "Supported" : "Not supported", supported ? "ok" : "err");
+
+    function go(payload) {
+        setState("Loading jailbreak...", "warn");
+        var options = new URLSearchParams(location.search || location.hash.slice(1));
+        if (payload) options.set("payload", payload);
+        var query = options.toString();
+        location.replace("load.html" + (query ? "#" + query : ""));
+    }
+
+    function showPicker(isSupported) {
+        var picker = $("picker");
+        var container = $("btn-container");
+        var ptitle = $("picker-title");
+
+        picker.style.display = "block";
+        container.innerHTML = "";
+
+        if (!isSupported) {
+            setState("Unsupported firmware", "err");
+            ptitle.textContent = "Unsupported (" + (key || "unknown") + ")";
+
+            var btn = document.createElement("button");
+            btn.className = "btn ghost";
+            btn.textContent = "Run Anyway";
+            btn.onclick = function () { go(); };
+            container.appendChild(btn);
+            btn.focus();
+        } else {
+            setState("Ready", "ok");
+            ptitle.textContent = "Choose Payload (Press X)";
+
+            /* ── GoldHEN (default, always focused first) ── */
+            var btnGH = document.createElement("button");
+            btnGH.className = "btn";
+            btnGH.textContent = "GoldHEN";
+            btnGH.setAttribute("tabindex", "1");
+            btnGH.onclick = function () { go("goldhen"); };
+
+            /* ── HEN (only reachable by navigating right / sliding pad) ── */
+            var btnHen = document.createElement("button");
+            btnHen.className = "btn ghost";
+            btnHen.textContent = "HEN";
+            btnHen.setAttribute("tabindex", "2");
+            btnHen.onclick = function () { go("hen"); };
+
+            container.appendChild(btnGH);
+            container.appendChild(btnHen);
+
+            /*
+             * Focus GoldHEN immediately. Pressing X on the PS4 controller
+             * fires the focused button immediately.
+             */
+            btnGH.focus();
+
+            var note = $("note");
+            if (note) { note.textContent = ""; }
+
+            /*
+             * Keyboard trap: arrow-key / D-pad navigation between
+             * the two buttons so the PS4 controller works correctly.
+             */
+            function handleNav(e) {
+                var focused = document.activeElement;
+                if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                    e.preventDefault();
+                    if (focused === btnGH && !btnHen.disabled) { btnHen.focus(); }
+                } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    if (focused === btnHen && !btnGH.disabled) { btnGH.focus(); }
+                }
+            }
+
+            btnGH.addEventListener("keydown", handleNav);
+            btnHen.addEventListener("keydown", handleNav);
+        }
+    }
+
+    function promptReload() {
+        setState("Update Ready", "warn");
+        var picker = $("picker");
+        var container = $("btn-container");
+        var ptitle = $("picker-title");
+
+        picker.style.display = "block";
+        ptitle.textContent = "Cache Updated";
+        container.innerHTML = "";
+
+        var btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = "Reload Page";
+        btn.onclick = function () { location.reload(); };
+        container.appendChild(btn);
+        btn.focus();
+    }
+
+    var ac = window.applicationCache;
+
+    function cacheReady() {
+        setCache("cached -- offline ready", true);
+        showPicker(supported);
+    }
+    function cacheError() {
+        if (ac.status === ac.IDLE) return cacheReady();
+        setCache("cache unavailable -- reconnect and reload", false);
+        showPicker(supported);
+    }
+    function cacheUpdated() {
+        try { ac.swapCache(); } catch (e) {}
+        setCache("update downloaded", true);
+        promptReload();
+    }
+    function cacheDownloading() {
+        setCache("caching for offline...", false);
+        $("picker").style.display = "none";
+    }
+
+    if (!ac) {
+        setCache("offline caching not supported", false);
+        showPicker(supported);
+    } else {
+        ac.addEventListener("downloading", cacheDownloading, false);
+        ac.addEventListener("progress", function (e) {
+            if (e && e.total) setCache("caching " + Math.round(e.loaded / e.total * 100) + "%", false);
+        }, false);
+        ac.addEventListener("cached",      cacheReady,    false);
+        ac.addEventListener("noupdate",    cacheReady,    false);
+        ac.addEventListener("updateready", cacheUpdated,  false);
+        ac.addEventListener("error",       cacheError,    false);
+        ac.addEventListener("obsolete",    cacheError,    false);
+
+        if      (ac.status === ac.UPDATEREADY)  cacheUpdated();
+        else if (ac.status === ac.IDLE)         cacheReady();
+        else if (ac.status === ac.DOWNLOADING)  cacheDownloading();
+        else if (!navigator.onLine || ac.status === ac.OBSOLETE) cacheError();
+        else setCache("checking cache...", false);
+    }
+})();
+</script>
+</body>
+</html>
