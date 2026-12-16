@@ -1,168 +1,129 @@
 <!doctype html>
 <html lang="en" manifest="cache.appcache">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>JoppeLe | PS4 Loader</title>
-    <style>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JOPPE//BOOT &mdash; PS4</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-/* พื้นหลัง CSS ล้วน ไม่มีรูป ไม่มีไฟล์เพิ่ม */
-html, body { min-height: 100%; color: #e9dcff;
-  font: 14px/1.7 "Courier New", Courier, monospace;
-  background-color: #0b0614;
+html,body{min-height:100%;color:#ffcf87;
+  font:14px/1.65 "Courier New",Courier,monospace;
+  background-color:#0a0805;
   background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(139,72,255,.22) 0%, rgba(11,6,20,0) 62%),
-    repeating-linear-gradient(0deg, rgba(160,110,255,.045) 0px, rgba(160,110,255,.045) 1px, transparent 1px, transparent 26px),
-    repeating-linear-gradient(90deg, rgba(160,110,255,.045) 0px, rgba(160,110,255,.045) 1px, transparent 1px, transparent 26px),
-    linear-gradient(160deg,#140924 0%,#0b0614 55%,#120620 100%);
-}
+    radial-gradient(ellipse at 50% 0%,rgba(255,158,46,.16) 0%,rgba(10,8,5,0) 58%),
+    repeating-linear-gradient(0deg,rgba(255,176,72,.035) 0px,rgba(255,176,72,.035) 1px,transparent 1px,transparent 30px),
+    repeating-linear-gradient(90deg,rgba(255,176,72,.028) 0px,rgba(255,176,72,.028) 1px,transparent 1px,transparent 30px),
+    linear-gradient(175deg,#120d07 0%,#0a0805 60%,#120b05 100%)}
 
-body::before { content:""; position:fixed; top:0; left:0; right:0; bottom:0;
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0px, rgba(0,0,0,.16) 1px, transparent 1px, transparent 3px);
-  pointer-events: none; z-index: 9; }
+body::before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0px,rgba(0,0,0,.22) 1px,transparent 1px,transparent 4px);
+  pointer-events:none}
 
-#brand { position:relative; z-index:10;
-  padding: 16px 24px; border-bottom: 1px solid #3d2460;
-  font-size: 12px; letter-spacing: .3em; text-transform: uppercase;
-  color: #c79bff; display:flex; align-items:center;
-  background: rgba(18,8,32,.78);
-  text-shadow: 0 0 10px rgba(180,120,255,.45); }
-.mark { width:26px; height:26px; border-radius:6px; margin-right:12px;
-  background:#9d5cff; color:#0b0614; font-weight:bold;
-  display:inline-block; text-align:center; line-height:26px; letter-spacing:0;
-  box-shadow:0 0 12px rgba(157,92,255,.6); }
-.credit { position:relative; z-index:10;
-  padding:8px 24px; text-align:center; font-size:11px; letter-spacing:.12em;
-  color:#8a6bb5; border-bottom:1px solid #3d2460;
-  background: rgba(11,6,20,.72); }
-.credit a { color:#c79bff; text-decoration:none; }
-.credit a:hover { text-decoration:underline; }
+#brand{position:relative;z-index:10;padding:14px 24px;
+  border-bottom:1px solid #6b441c;background:rgba(12,9,5,.85);
+  font-size:12px;letter-spacing:.3em;text-transform:uppercase;
+  color:#ffb04a;display:flex;align-items:center;
+  text-shadow:0 0 12px rgba(255,158,46,.45)}
+.mark{display:inline-block;width:30px;height:24px;margin-right:12px;
+  border:1px solid #ff9e2e;border-radius:2px;color:#ffcf87;
+  text-align:center;line-height:22px;font-weight:bold;letter-spacing:0;
+  box-shadow:0 0 14px rgba(255,158,46,.35)}
+.credit{position:relative;z-index:10;padding:7px 24px;text-align:center;
+  font-size:11px;letter-spacing:.14em;color:#a9703a;
+  border-bottom:1px solid #3a2611;background:rgba(10,8,5,.7)}
+.credit a{color:#ffb04a;text-decoration:none}
+.credit a:hover{text-decoration:underline}
 
-#spin { position: fixed; top: calc(50% + 20px); left: 50%;
-  width: 46px; height: 46px; margin: -23px 0 0 -23px;
-  border: 4px solid #33204f; border-top-color: #c79bff; border-radius: 50%;
-  box-shadow: 0 0 18px rgba(157,92,255,.35);
-  animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+#spin{position:fixed;top:calc(50% - 46px);left:50%;
+  width:64px;height:64px;margin:-32px 0 0 -32px;z-index:10;
+  border:2px solid #6b441c;border-top-color:#ff9e2e;border-bottom-color:#ff9e2e;
+  border-radius:2px;
+  box-shadow:0 0 24px rgba(255,158,46,.35),inset 0 0 18px rgba(255,158,46,.12);
+  animation:rot 1.6s linear infinite}
+#spin::after{content:"";position:absolute;top:10px;left:10px;right:10px;bottom:10px;
+  border:1px dashed #a9703a;border-radius:1px}
+@keyframes rot{to{transform:rotate(360deg)}}
 
-#msg { position: fixed; top: 50%; left: 0; right: 0;
-  transform: translateY(-50%); text-align: center; font-size: 14px;
-  letter-spacing: .1em; text-transform: uppercase; color: #ff7b9c; display: none; }
+.rail{position:fixed;left:50%;top:calc(50% + 34px);margin-left:-130px;
+  width:260px;height:6px;z-index:10;border:1px solid #6b441c;background:#160f07;overflow:hidden}
+.rail i{display:block;width:40%;height:100%;
+  background:linear-gradient(90deg,rgba(255,158,46,0) 0%,#ff9e2e 45%,#ffcf87 50%,#ff9e2e 55%,rgba(255,158,46,0) 100%);
+  animation:slide 1.8s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
 
-#success {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: none;
-  -webkit-flex-direction: column;
-  flex-direction: column;
-  -webkit-align-items: center;
-  align-items: center;
-  text-align: center;
-  padding: 0 24px;
-  z-index: 10;
-}
-#success-check {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: #17d98a;
-  display: flex;
-  -webkit-align-items: center;
-  align-items: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  box-shadow: 0 0 26px rgba(23,217,138,.5);
-  margin-bottom: 18px;
-  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-}
-#success-check svg {
-  width: 38px;
-  height: 38px;
-  stroke: #0b0614;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-}
-#success-check svg polyline {
-  stroke-dasharray: 50;
-  stroke-dashoffset: 50;
-  animation: drawCheck 0.35s ease 0.3s forwards;
-}
-#success-label {
-  font-size: 22px;
-  font-weight: bold;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-  color: #17d98a;
-  animation: fadeUp 0.4s ease 0.2s both;
-}
-#success-sub {
-  font-size: 11px;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: #8a6bb5;
-  margin-top: 18px;
-  animation: fadeUp 0.4s ease 0.35s both;
-}
-@keyframes popIn {
-  0%   { transform: scale(0); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-}
-@keyframes drawCheck {
-  to { stroke-dashoffset: 0; }
-}
-@keyframes fadeUp {
-  0%   { opacity: 0; transform: translateY(10px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
+.bootline{position:fixed;top:calc(50% + 52px);left:0;right:0;z-index:10;
+  text-align:center;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#a9703a}
+.bootline::before{content:"> "}
 
-#wrap { padding: 0; position:relative; z-index:10; }
-#state, #out { display: none; }
+#msg{position:fixed;top:50%;left:0;right:0;transform:translateY(-50%);
+  z-index:10;text-align:center;font-size:14px;letter-spacing:.12em;
+  text-transform:uppercase;color:#ff7a6b;display:none}
+#msg::before{content:"[ FAIL ] ";color:#ff9e2e}
 
-body.done  #spin,
-body.fail  #spin  { display: none; }
+#success{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  display:none;-webkit-flex-direction:column;flex-direction:column;
+  -webkit-align-items:center;align-items:center;text-align:center;
+  padding:0 24px;z-index:10}
+#success-check{width:82px;height:82px;border:2px solid #ff9e2e;border-radius:2px;
+  display:flex;-webkit-align-items:center;align-items:center;
+  -webkit-justify-content:center;justify-content:center;
+  box-shadow:0 0 30px rgba(255,158,46,.4),inset 0 0 22px rgba(255,158,46,.12);
+  margin-bottom:18px;
+  animation:popIn .4s cubic-bezier(.175,.885,.32,1.275) both}
+#success-check svg{width:42px;height:42px;stroke:#ffcf87;stroke-width:3.2;
+  stroke-linecap:round;stroke-linejoin:round;fill:none}
+#success-check svg polyline{stroke-dasharray:50;stroke-dashoffset:50;
+  animation:drawCheck .35s ease .3s forwards}
+#success-label{font-size:22px;font-weight:bold;letter-spacing:.16em;
+  text-transform:uppercase;color:#ffb04a;
+  text-shadow:0 0 18px rgba(255,158,46,.5);
+  animation:fadeUp .4s ease .2s both}
+#success-sub{font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:#a9703a;margin-top:18px;animation:fadeUp .4s ease .35s both}
+@keyframes popIn{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes drawCheck{to{stroke-dashoffset:0}}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
 
-body.done  #success { display: flex; }
-body.fail  #msg     { display: block; }
+#wrap{padding:0;position:relative;z-index:10}
+#state,#out{display:none}
 
-body.log   #spin,
-body.log   #msg,
-body.log   #success { display: none; }
-body.log   #wrap    { padding: 24px; }
-body.log   #state   { display: block; font-size: 16px; font-weight: bold; margin-bottom: 12px; letter-spacing: .1em; color:#c79bff; }
-body.log   #out     { display: block; white-space: pre-wrap; font: 12px/1.5 "Courier New", Courier, monospace; background: rgba(11,6,20,.86); border: 1px solid #3d2460; padding: 14px; height: calc(100vh - 110px); overflow: auto; color:#d9c4ff; }
+body.done #spin,body.done .rail,body.done .bootline,
+body.fail #spin,body.fail .rail,body.fail .bootline{display:none}
+body.done #success{display:flex}
+body.fail #msg{display:block}
+body.log #spin,body.log .rail,body.log .bootline,body.log #msg,body.log #success{display:none}
+body.log #wrap{padding:24px}
+body.log #state{display:block;font-size:16px;font-weight:bold;margin-bottom:12px;
+  letter-spacing:.1em;color:#ffb04a}
+body.log #out{display:block;white-space:pre-wrap;font:12px/1.5 "Courier New",Courier,monospace;
+  background:rgba(10,8,5,.88);border:1px solid #6b441c;padding:14px;
+  height:calc(100vh - 120px);overflow:auto;color:#ffcf87}
 
-.ok   { color: #8dffc7; }
-.bad  { color: #ff7b9c; }
-.warn { color: #ffd479; }
-code  { color: #e9dcff; background: #2a1642; padding: 2px 4px; }
-
+.ok{color:#9fe870}
+.bad{color:#ff7a6b}
+.warn{color:#ffd166}
+code{color:#ffcf87;background:#241708;padding:2px 4px}
 </style>
-  </head>
-  <body>
-    <div id="brand"><span class="mark">JL</span> JoppeLe Loader | 11.00 - 14.04</div>
-    <div class="credit">by <a href="https://github.com/JoppeLe" target="_blank" rel="noopener">JoppeLe</a> · <a href="https://github.com/JoppeLe" target="_blank" rel="noopener">GitHub</a></div>
+</head>
+<body>
+<div id="brand"><span class="mark">J/</span> JOPPE BOOT SEQUENCE &mdash; 11.00 / 14.04</div>
+<div class="credit">by <a href="https://github.com/JoppeLe" target="_blank" rel="noopener">JoppeLe</a> &middot; <a href="https://github.com/JoppeLe" target="_blank" rel="noopener">GitHub</a></div>
 
-    <div id="spin"></div>
-    <div id="msg">Restart your console</div>
+<div id="spin"></div>
+<div class="rail"><i></i></div>
+<div class="bootline">injecting payload / please wait</div>
+<div id="msg">Restart your console</div>
 
-    <div id="success">
-      <div id="success-check">
-        <svg viewBox="0 0 24 24">
-          <polyline points="4,13 9,18 20,7" />
-        </svg>
-      </div>
-      <div id="success-label">Jailbreak Successful</div>
-    </div>
+<div id="success">
+  <div id="success-check"><svg viewBox="0 0 24 24"><polyline points="4,13 9,18 20,7" /></svg></div>
+  <div id="success-label">Jailbreak Successful</div>
+  <div id="success-sub">JoppeLe &middot; github.com/JoppeLe</div>
+</div>
 
-    <div id="wrap"><div id="state"></div><div id="out"></div></div>
+<div id="wrap"><div id="state"></div><div id="out"></div></div>
 
-    <script>
+<script>
       var rawQuery = location.search || location.hash.slice(1);
       var urlParams = new URLSearchParams(rawQuery);
       var payload = urlParams.get("payload");
@@ -299,5 +260,5 @@ code  { color: #e9dcff; background: #2a1642; padding: 2px 4px; }
       }
     </script>
     <script type="module" src="./js/jb.js" onerror="loaderError()"></script>
-  </body>
+</body>
 </html>
