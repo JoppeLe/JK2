@@ -56,10 +56,14 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;
   text-align:center;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#a9703a}
 .bootline::before{content:"> "}
 
-#msg{position:fixed;top:50%;left:0;right:0;transform:translateY(-50%);
+#msg{position:fixed;top:calc(50% - 22px);left:0;right:0;
   z-index:10;text-align:center;font-size:14px;letter-spacing:.12em;
   text-transform:uppercase;color:#ff7a6b;display:none}
 #msg::before{content:"[ FAIL ] ";color:#ff9e2e}
+#msg-hint{position:fixed;top:calc(50% + 6px);left:0;right:0;
+  z-index:10;text-align:center;font-size:11px;letter-spacing:.06em;
+  line-height:1.7;color:#a9703a;display:none;padding:0 24px}
+#msg-hint b{color:#ffb04a;font-weight:normal}
 
 #success{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
   display:none;-webkit-flex-direction:column;flex-direction:column;
@@ -92,6 +96,7 @@ body.done #spin,body.done .rail,body.done .bootline,
 body.fail #spin,body.fail .rail,body.fail .bootline{display:none}
 body.done #success{display:flex}
 body.fail #msg{display:block}
+body.fail #msg-hint{display:block}
 body.log #spin,body.log .rail,body.log .bootline,body.log #msg,body.log #success{display:none}
 body.log #wrap{padding:24px}
 body.log #state{display:block;font-size:16px;font-weight:bold;margin-bottom:12px;
@@ -113,7 +118,8 @@ code{color:#ffcf87;background:#241708;padding:2px 4px}
 <div id="spin"></div>
 <div class="rail"><i></i></div>
 <div class="bootline">injecting payload / please wait</div>
-<div id="msg">Restart your console</div>
+<div id="msg">Payload did not complete</div>
+<div id="msg-hint">Reconnect to Wi-Fi, then reload <b>index.html</b> and try again.<br>If HEN/GoldHEN did load, restarting the console is normal.</div>
 
 <div id="success">
   <div id="success-check"><svg viewBox="0 0 24 24"><polyline points="4,13 9,18 20,7" /></svg></div>
